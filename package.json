@@ -1,0 +1,50 @@
+{
+  "name": "code-review-agent",
+  "version": "0.1.0",
+  "description": "AI agent that reviews GitHub pull requests using an MCP server and Vercel AI SDK",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "review": "tsx src/cli.ts",
+    "mcp:server": "tsx src/mcp-server/index.ts",
+    "mcp:inspect": "pnpm dlx @modelcontextprotocol/inspector tsx src/mcp-server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "evals": "tsx evals/run-evals.ts",
+    "build": "tsc"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/mcp": "^2.0.122",
+    "@langfuse/client": "^6.2.0",
+    "@langfuse/otel": "^6.2.0",
+    "@langfuse/tracing": "^6.2.0",
+    "@langfuse/vercel-ai-sdk": "^6.2.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@octokit/rest": "^22.0.1",
+    "@opentelemetry/sdk-node": "^0.223.3",
+    "ai": "^7.1.22",
+    "dotenv": "^18.0.10",
+    "zod": "^4.6.7"
+  }
+}
