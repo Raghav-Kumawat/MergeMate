@@ -336,6 +336,38 @@ describe('get_file_at_ref', () => {
     expect(error.hint).toContain('get_pr_diff');
   });
 
+  it('serves base snapshots for base refs and reports files added by the PR as not_found', async () => {
+    const { mcp } = await setup({
+      fixture: {
+        files: { 'src/users.ts': 'head content', 'src/added.ts': 'export const added = 1;' },
+        baseFiles: { 'src/users.ts': 'base content' },
+      },
+    });
+    const atBase = parseStructured(
+      await mcp.callTool({
+        name: 'get_file_at_ref',
+        arguments: { ...FILE_ARGS, path: 'src/users.ts', ref: 'main' },
+      }),
+    );
+    expect(atBase.content).toBe('base content');
+    const atHead = parseStructured(
+      await mcp.callTool({
+        name: 'get_file_at_ref',
+        arguments: { ...FILE_ARGS, path: 'src/users.ts', ref: SAMPLE.headSha },
+      }),
+    );
+    expect(atHead.content).toBe('head content');
+
+    const addedAtBase = await mcp.callTool({
+      name: 'get_file_at_ref',
+      arguments: { ...FILE_ARGS, path: 'src/added.ts', ref: 'main' },
+    });
+    const error = errorOf(addedAtBase);
+    expect(error.code).toBe('not_found');
+    expect(error.message).toContain('base ref');
+    expect(error.hint).toContain('head SHA');
+  });
+
   it('rejects traversal paths, inverted ranges and out-of-bounds start lines as isError', async () => {
     const { mcp } = await setup();
     const traversal = await mcp.callTool({

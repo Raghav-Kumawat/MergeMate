@@ -20,7 +20,7 @@ const inputSchema = z.object({
     .min(1)
     .max(200)
     .describe(
-      'Commit SHA or branch/tag ref to read the file at. Prefer the PR head SHA from get_pr_metadata.',
+      'Commit SHA or branch/tag ref to read the file at. Prefer the PR head SHA from get_pr_metadata; use the base ref only when you need the pre-change version for comparison.',
     ),
   start_line: z
     .number()

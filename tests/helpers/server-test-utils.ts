@@ -134,6 +134,7 @@ export interface FixtureSpec {
   pr?: Record<string, unknown>;
   diff?: string;
   files?: Record<string, string>;
+  baseFiles?: Record<string, string>;
 }
 
 export interface FixtureHandle {
@@ -147,6 +148,11 @@ export function writeFixture(spec: FixtureSpec = {}): FixtureHandle {
   writeFileSync(path.join(dir, 'diff.patch'), spec.diff ?? SAMPLE_DIFF, 'utf8');
   for (const [relative, content] of Object.entries(spec.files ?? defaultFiles())) {
     const target = path.resolve(dir, 'files', relative);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, content, 'utf8');
+  }
+  for (const [relative, content] of Object.entries(spec.baseFiles ?? {})) {
+    const target = path.resolve(dir, 'base', relative);
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, content, 'utf8');
   }

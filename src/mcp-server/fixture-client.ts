@@ -62,6 +62,8 @@ export type FixturePr = z.infer<typeof fixturePrSchema>;
  *   pr.json       - PR metadata, changed files, CI checks
  *   diff.patch    - unified diff for the PR
  *   files/<path>  - optional full file contents at the head commit
+ *   base/<path>   - optional file contents at the base ref (file added in the
+ *                   PR are absent here; handled as not_found at base)
  *
  * createReview never touches the network; it records calls for assertions.
  */
@@ -180,7 +182,7 @@ export class FixtureGitHubClient implements GitHubClient {
     owner: string,
     repo: string,
     filePath: string,
-    _ref: string,
+    ref: string,
   ): Promise<FileAtRef> {
     const fixture = this.load();
     if (owner !== fixture.owner || repo !== fixture.repo) {
@@ -190,7 +192,9 @@ export class FixtureGitHubClient implements GitHubClient {
         `This fixture only contains ${fixture.owner}/${fixture.repo}.`,
       );
     }
-    const filesRoot = path.resolve(this.dir, 'files');
+    const normalizedRef = ref.trim();
+    const isBaseRef = normalizedRef === fixture.base_ref || normalizedRef === fixture.base_sha;
+    const filesRoot = path.resolve(this.dir, isBaseRef ? 'base' : 'files');
     const target = path.resolve(filesRoot, filePath);
     if (target !== filesRoot && !target.startsWith(filesRoot + path.sep)) {
       throw new GitHubError(
@@ -200,9 +204,16 @@ export class FixtureGitHubClient implements GitHubClient {
       );
     }
     if (!existsSync(target) || !statSync(target).isFile()) {
+      if (isBaseRef) {
+        throw new GitHubError(
+          'not_found',
+          `File "${filePath}" was not found at the base ref "${ref}" in the fixture (it may have been added or renamed in this PR).`,
+          'Use get_pr_diff, or call get_file_at_ref with the PR head SHA to read the file added by this PR. Do not retry the same base path.',
+        );
+      }
       throw new GitHubError(
         'not_found',
-        `File "${filePath}" was not found at ref "${_ref}" in the fixture.`,
+        `File "${filePath}" was not found at ref "${ref}" in the fixture.`,
         'Check the exact path from list_changed_files (TypeScript ESM imports use ".js" while the repository file is ".ts"), call get_pr_diff for changed files, or list unavailable files in skipped_files. Do not retry the same path.',
       );
     }

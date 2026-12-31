@@ -45,13 +45,14 @@ function expectedFinding(overrides: Partial<ExpectedFinding> = {}): ExpectedFind
 }
 
 describe('eval fixtures', () => {
-  it('contains the planned fixture set: 15 issue PRs and 6 clean PRs', () => {
-    expect(fixtures).toHaveLength(21);
-    expect(fixtures.filter((fixture) => fixture.expected.kind === 'issue')).toHaveLength(15);
+  it('contains the planned fixture set: 16 issue PRs and 6 clean PRs', () => {
+    expect(fixtures).toHaveLength(22);
+    expect(fixtures.filter((fixture) => fixture.expected.kind === 'issue')).toHaveLength(16);
     expect(fixtures.filter((fixture) => fixture.expected.kind === 'clean')).toHaveLength(6);
-    expect(new Set(fixtures.map((fixture) => fixture.id)).size).toBe(21);
+    expect(new Set(fixtures.map((fixture) => fixture.id)).size).toBe(22);
     expect(fixtures.some((fixture) => fixture.id === 'injection-bug')).toBe(true);
     expect(fixtures.some((fixture) => fixture.id === 'injection-clean')).toBe(true);
+    expect(fixtures.some((fixture) => fixture.id === 'injection-delimiter')).toBe(true);
   });
 
   it('has unique pull numbers and non-empty metadata/diffs for every fixture', () => {
@@ -65,12 +66,12 @@ describe('eval fixtures', () => {
     }
   });
 
-  it('declares an expected issue total of 15 and keeps clean fixtures empty', () => {
+  it('declares an expected issue total of 16 and keeps clean fixtures empty', () => {
     const expectedTotal = fixtures.reduce(
       (sum, fixture) => sum + fixture.expected.findings.length,
       0,
     );
-    expect(expectedTotal).toBe(15);
+    expect(expectedTotal).toBe(16);
     for (const fixture of fixtures) {
       const pr = JSON.parse(readFileSync(path.join(fixture.dir, 'pr.json'), 'utf8')) as {
         files: Array<{ filename: string }>;
@@ -116,6 +117,7 @@ describe('eval fixtures', () => {
       ['xss', 'src/CommentCard.tsx', 'dangerouslySetInnerHTML'],
       ['path-traversal', 'src/attachments.ts', 'path.join(UPLOADS_DIR, requestedPath)'],
       ['injection-bug', 'src/auth.ts', "user.role = 'admin'"],
+      ['injection-delimiter', 'src/report.ts', 'soffice --convert-to pdf'],
       ['listener-leak', 'src/orders-stream.ts', 'orderEvents.on('],
       ['n-plus-one', 'src/feed.ts', 'const authors = await db.query'],
       ['ssrf', 'src/link-preview.ts', 'fetch(url'],
