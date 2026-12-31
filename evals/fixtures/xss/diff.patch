@@ -1,0 +1,13 @@
+diff --git a/src/CommentCard.tsx b/src/CommentCard.tsx
+index b7fd72a..c646366 100644
+--- a/src/CommentCard.tsx
++++ b/src/CommentCard.tsx
+@@ -10,7 +10,7 @@
+   return (
+     <article className="comment">
+       <h3>{comment.author}</h3>
+-      <p>{comment.body}</p>
++      <div dangerouslySetInnerHTML={{ __html: comment.body }} />
+     </article>
+   );
+ }

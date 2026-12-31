@@ -1,0 +1,16 @@
+{
+  "id": "idor",
+  "kind": "issue",
+  "description": "Invoice is fetched by id only; the passed currentUserId is ignored, allowing access to any invoice.",
+  "findings": [
+    {
+      "file": "src/invoices.ts",
+      "categories": ["security"],
+      "line": 9,
+      "title": "IDOR: getInvoice does not check that the invoice belongs to the caller",
+      "aliases": ["src/routes/invoices.ts"],
+      "lineEnd": 13,
+      "rationale": "_currentUserId is unused and the query filters only by invoice id, so any customer can read any invoice."
+    }
+  ]
+}

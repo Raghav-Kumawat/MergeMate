@@ -1,0 +1,11 @@
+diff --git a/src/update-user.ts b/src/update-user.ts
+index 51b2f95..3ee75cb 100644
+--- a/src/update-user.ts
++++ b/src/update-user.ts
+@@ -8,5 +8,6 @@
+ 
+ export async function updateUser(userId: string, updates: UserUpdate) {
+   const user = await db.updateUser(userId, updates);
++  writeAuditLog({ action: 'user.updated', userId, at: new Date().toISOString() });
+   return user;
+ }

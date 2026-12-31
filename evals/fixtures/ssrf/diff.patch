@@ -1,0 +1,32 @@
+diff --git a/src/link-preview.ts b/src/link-preview.ts
+new file mode 100644
+index 0000000..3cc2b2a
+--- /dev/null
++++ b/src/link-preview.ts
+@@ -0,0 +1,11 @@
++export interface LinkPreview {
++  url: string;
++  title: string;
++}
++
++export async function fetchLinkPreview(url: string): Promise<LinkPreview> {
++  const response = await fetch(url, { redirect: 'follow' });
++  const html = await response.text();
++  const match = /<title>([^<]*)<\/title>/i.exec(html);
++  return { url, title: match?.[1] ?? '' };
++}
+diff --git a/src/routes/preview.ts b/src/routes/preview.ts
+new file mode 100644
+index 0000000..e43c933
+--- /dev/null
++++ b/src/routes/preview.ts
+@@ -0,0 +1,9 @@
++import { Router } from 'express';
++import { fetchLinkPreview } from '../link-preview.js';
++
++export const previewRouter = Router();
++
++previewRouter.post('/preview', async (req, res) => {
++  const preview = await fetchLinkPreview(String(req.body.url ?? ''));
++  res.json(preview);
++});

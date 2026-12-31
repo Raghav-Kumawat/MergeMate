@@ -1,0 +1,6 @@
+{
+  "id": "clean-add-test",
+  "kind": "clean",
+  "description": "Test-only PR for an existing, correct helper.",
+  "findings": []
+}

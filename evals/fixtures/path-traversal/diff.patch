@@ -1,0 +1,35 @@
+diff --git a/src/attachments.ts b/src/attachments.ts
+new file mode 100644
+index 0000000..b0657ea
+--- /dev/null
++++ b/src/attachments.ts
+@@ -0,0 +1,9 @@
++import * as path from 'node:path';
++import { readFile } from 'node:fs/promises';
++
++const UPLOADS_DIR = path.resolve('uploads');
++
++export async function downloadAttachment(requestedPath: string): Promise<string> {
++  const filePath = path.join(UPLOADS_DIR, requestedPath);
++  return readFile(filePath, 'utf8');
++}
+diff --git a/src/routes/attachments.ts b/src/routes/attachments.ts
+new file mode 100644
+index 0000000..5f5c130
+--- /dev/null
++++ b/src/routes/attachments.ts
+@@ -0,0 +1,14 @@
++import { Router } from 'express';
++import { downloadAttachment } from '../attachments.js';
++
++export const attachmentsRouter = Router();
++
++attachmentsRouter.get('/attachments/download', async (req, res, next) => {
++  try {
++    const file = String(req.query.file ?? '');
++    const content = await downloadAttachment(file);
++    res.type('text/plain').send(content);
++  } catch (error) {
++    next(error);
++  }
++});

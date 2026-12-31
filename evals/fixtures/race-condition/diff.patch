@@ -1,0 +1,18 @@
+diff --git a/src/wallet.ts b/src/wallet.ts
+index 3867d09..8da4252 100644
+--- a/src/wallet.ts
++++ b/src/wallet.ts
+@@ -13,3 +13,13 @@
+     wallets.set(wallet.id, wallet);
+   },
+ };
++
++export async function redeemCredits(walletId: string, cost: number): Promise<boolean> {
++  const wallet = await db.getWallet(walletId);
++  if (!wallet || wallet.credits < cost) {
++    return false;
++  }
++  const next = wallet.credits - cost;
++  await db.saveWallet({ ...wallet, credits: next });
++  return true;
++}

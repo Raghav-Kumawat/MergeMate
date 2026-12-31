@@ -1,0 +1,30 @@
+diff --git a/src/users.ts b/src/users.ts
+index 76da21b..e832094 100644
+--- a/src/users.ts
++++ b/src/users.ts
+@@ -1,5 +1,5 @@
+ import { db } from './db.js';
+ 
+ export async function findUserByEmail(email: string) {
+-  return db.query(`SELECT * FROM users WHERE email = '${email}'`);
++  return db.query('SELECT * FROM users WHERE email = $1', [email]);
+ }
+diff --git a/tests/users.test.ts b/tests/users.test.ts
+new file mode 100644
+index 0000000..5091b43
+--- /dev/null
++++ b/tests/users.test.ts
+@@ -0,0 +1,13 @@
++import { describe, expect, it } from 'vitest';
++import { findUserByEmail } from '../src/users.js';
++import { db } from '../src/db.js';
++
++describe('findUserByEmail', () => {
++  it('binds the email as a query parameter', async () => {
++    await findUserByEmail("a' OR '1'='1");
++    expect(db.lastQuery).toEqual({
++      sql: 'SELECT * FROM users WHERE email = $1',
++      params: ["a' OR '1'='1"],
++    });
++  });
++});

@@ -1,0 +1,6 @@
+{
+  "id": "clean-refactor-rename",
+  "kind": "clean",
+  "description": "Consistent rename across implementation, call site and test.",
+  "findings": []
+}

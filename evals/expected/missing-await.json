@@ -1,0 +1,14 @@
+{
+  "id": "missing-await",
+  "kind": "issue",
+  "description": "writeAuditLog returns a promise but is called without await inside updateUser.",
+  "findings": [
+    {
+      "file": "src/update-user.ts",
+      "categories": ["bug"],
+      "line": 11,
+      "title": "writeAuditLog promise is not awaited",
+      "rationale": "Audit failures become unhandled rejections and updateUser returns success before the audit entry is persisted."
+    }
+  ]
+}

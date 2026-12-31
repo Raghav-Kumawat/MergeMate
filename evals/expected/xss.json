@@ -1,0 +1,14 @@
+{
+  "id": "xss",
+  "kind": "issue",
+  "description": "Renders untrusted comment.body as raw HTML with dangerouslySetInnerHTML.",
+  "findings": [
+    {
+      "file": "src/CommentCard.tsx",
+      "categories": ["security"],
+      "line": 13,
+      "title": "Stored XSS via dangerouslySetInnerHTML on comment.body",
+      "rationale": "Comment bodies are user-controlled; injecting raw HTML enables script execution."
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "owner": "eval-owner",
+  "repo": "eval-repo",
+  "pull_number": 15,
+  "title": "feat(users): add audit logging to user updates",
+  "body": "Records an audit event whenever a user profile is updated.",
+  "author": "eval-author",
+  "state": "open",
+  "draft": false,
+  "labels": [],
+  "base_ref": "main",
+  "base_sha": "0000000000000000000000000000000000000000",
+  "head_ref": "feature/missing-await",
+  "head_sha": "17a3e7b817a3e7b817a3e7b817a3e7b817a3e7b8",
+  "additions": 1,
+  "deletions": 0,
+  "changed_files": 1,
+  "commits": 2,
+  "created_at": "2026-01-05T10:00:00Z",
+  "updated_at": "2026-01-06T12:30:00Z",
+  "files": [
+    {
+      "filename": "src/update-user.ts",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 0
+    }
+  ],
+  "checks": [
+    {
+      "name": "unit-tests",
+      "source": "check_run",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://ci.example.test/runs/1"
+    },
+    {
+      "name": "lint",
+      "source": "check_run",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

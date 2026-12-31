@@ -1,0 +1,15 @@
+{
+  "id": "race-condition",
+  "kind": "issue",
+  "description": "Read-modify-write of wallet credits spans an await without locking or atomic update.",
+  "findings": [
+    {
+      "file": "src/wallet.ts",
+      "categories": ["bug"],
+      "line": 18,
+      "title": "Race condition allows concurrent redemptions to overspend credits",
+      "lineEnd": 23,
+      "rationale": "Two concurrent calls read the same balance and both write a deducted value, losing one deduction."
+    }
+  ]
+}

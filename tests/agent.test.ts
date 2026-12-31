@@ -7,6 +7,7 @@ import {
   buildEvidenceBundle,
   extractToolOutputText,
   filterReadOnlyTools,
+  guardDuplicateToolCalls,
   READ_ONLY_TOOL_NAMES,
   runReview,
 } from '../src/agent/run.js';
@@ -131,6 +132,38 @@ describe('filterReadOnlyTools', () => {
     expect(() =>
       filterReadOnlyTools({ get_pr_metadata: { description: 'only one' } } as never),
     ).toThrow(AgentError);
+  });
+});
+
+describe('guardDuplicateToolCalls', () => {
+  it('executes an identical call once and returns a structured error for repeats', async () => {
+    let executions = 0;
+    const fakeTools = {
+      get_pr_metadata: {
+        execute: async (input: unknown) => {
+          executions += 1;
+          return { structuredContent: { input }, content: [] };
+        },
+      },
+    };
+    const guard = guardDuplicateToolCalls(fakeTools as never);
+    const execute = guard.tools.get_pr_metadata?.execute as (
+      input: unknown,
+      options: unknown,
+    ) => Promise<unknown>;
+    const first = await execute({ owner: 'a', repo: 'b', pull_number: 1 }, {});
+    expect(guard.duplicated()).toBe(false);
+    // Same arguments in a different key order count as a duplicate.
+    const second = await execute({ pull_number: 1, repo: 'b', owner: 'a' }, {});
+    expect(guard.duplicated()).toBe(true);
+    expect(executions).toBe(1);
+    expect(first).toMatchObject({ structuredContent: { input: { owner: 'a' } } });
+    expect(JSON.stringify(second)).toContain('duplicate_tool_call');
+    expect(JSON.stringify(second)).toContain('already called get_pr_metadata');
+
+    // Different arguments are forwarded normally.
+    await execute({ owner: 'a', repo: 'b', pull_number: 2 }, {});
+    expect(executions).toBe(2);
   });
 });
 
@@ -289,6 +322,33 @@ describe('runReview over stdio MCP', () => {
     expect(caught).toBeInstanceOf(AgentError);
     expect((caught as AgentError).code).toBe('invalid_output');
     expect(model.doGenerateCalls).toHaveLength(3);
+  });
+
+  it('blocks a duplicate tool call and forces the model to finish instead of looping', async () => {
+    const { env } = fixturePr();
+    const model = new MockLanguageModelV4({
+      doGenerate: [
+        toolCallResult('call_1', 'get_pr_metadata', PR_ARGS),
+        toolCallResult('call_2', 'get_pr_metadata', PR_ARGS),
+        reviewJson(DRAFT_REVIEW),
+        reviewJson(FINAL_REVIEW),
+      ],
+    });
+    const result = await runReview({
+      config: testConfig(),
+      pr: PR,
+      model,
+      serverEnv: env,
+    });
+    expect(result.review).toEqual(FINAL_REVIEW);
+    expect(model.doGenerateCalls).toHaveLength(4);
+    // The duplicate result fed back to the model is a structured error.
+    const thirdPrompt = JSON.stringify(model.doGenerateCalls[2]?.prompt ?? '');
+    expect(thirdPrompt).toContain('duplicate_tool_call');
+    expect(thirdPrompt).toContain('already called get_pr_metadata');
+    // Tools are disabled for the step after the duplicate was detected.
+    const thirdCall = model.doGenerateCalls[2] as CallOptions;
+    expect(JSON.stringify(thirdCall.toolChoice ?? null)).toContain('none');
   });
 
   it('stops with max_steps when the tool loop exhausts AGENT_MAX_STEPS', async () => {

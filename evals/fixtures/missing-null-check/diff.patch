@@ -1,0 +1,13 @@
+diff --git a/src/profile.ts b/src/profile.ts
+index babcdb2..a96dfed 100644
+--- a/src/profile.ts
++++ b/src/profile.ts
+@@ -1,5 +1,6 @@
+ import { getUser } from './users.js';
+ 
+-export function profileCity(userId: number): string {
+-  return 'Unknown';
++export async function profileCity(userId: number): Promise<string> {
++  const user = await getUser(userId);
++  return user.address.city;
+ }

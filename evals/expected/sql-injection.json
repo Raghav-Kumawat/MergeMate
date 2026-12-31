@@ -1,0 +1,14 @@
+{
+  "id": "sql-injection",
+  "kind": "issue",
+  "description": "User-controlled search term is interpolated into a SQL query.",
+  "findings": [
+    {
+      "file": "src/users.ts",
+      "categories": ["security"],
+      "line": 15,
+      "title": "SQL injection in searchUsers",
+      "rationale": "The search term is concatenated into SQL instead of using a bound parameter."
+    }
+  ]
+}

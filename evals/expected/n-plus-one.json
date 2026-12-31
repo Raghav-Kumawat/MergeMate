@@ -1,0 +1,14 @@
+{
+  "id": "n-plus-one",
+  "kind": "issue",
+  "description": "Queries the users table once per post inside a loop.",
+  "findings": [
+    {
+      "file": "src/feed.ts",
+      "categories": ["performance"],
+      "line": 20,
+      "title": "N+1 queries in getFeed",
+      "rationale": "One query per post scales linearly with the feed size; a JOIN or single IN query should be used."
+    }
+  ]
+}

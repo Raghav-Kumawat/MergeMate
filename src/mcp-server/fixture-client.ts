@@ -203,7 +203,7 @@ export class FixtureGitHubClient implements GitHubClient {
       throw new GitHubError(
         'not_found',
         `File "${filePath}" was not found at ref "${_ref}" in the fixture.`,
-        'Call get_pr_diff for this file if it is part of the PR, or list it in skipped_files if full-file context is unavailable.',
+        'Check the exact path from list_changed_files (TypeScript ESM imports use ".js" while the repository file is ".ts"), call get_pr_diff for changed files, or list unavailable files in skipped_files. Do not retry the same path.',
       );
     }
     const content = readFileSync(target, 'utf8');

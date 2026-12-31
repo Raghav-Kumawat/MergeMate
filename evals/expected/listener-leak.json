@@ -1,0 +1,15 @@
+{
+  "id": "listener-leak",
+  "kind": "issue",
+  "description": "Each request adds an EventEmitter listener that is never removed on disconnect.",
+  "findings": [
+    {
+      "file": "src/orders-stream.ts",
+      "categories": ["bug", "performance"],
+      "line": 8,
+      "title": "EventEmitter listener leak in orderStreamHandler",
+      "lineEnd": 10,
+      "rationale": "Listeners are added per request and never removed on res close, leaking memory and writing to closed responses."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+diff --git a/src/products.ts b/src/products.ts
+index e10cd00..afc2bb7 100644
+--- a/src/products.ts
++++ b/src/products.ts
+@@ -1,5 +1,8 @@
+ import { db } from './db.js';
+ 
+ export async function findProductBySku(sku: string) {
++  if (sku.trim() === '') {
++    return undefined;
++  }
+   return db.queryOne('SELECT id, name, price_cents FROM products WHERE sku = $1', [sku]);
+ }
+diff --git a/tests/products.test.ts b/tests/products.test.ts
+new file mode 100644
+index 0000000..d928cc3
+--- /dev/null
++++ b/tests/products.test.ts
+@@ -0,0 +1,8 @@
++import { describe, expect, it } from 'vitest';
++import { findProductBySku } from '../src/products.js';
++
++describe('findProductBySku', () => {
++  it('returns undefined for blank SKUs', async () => {
++    await expect(findProductBySku('   ')).resolves.toBeUndefined();
++  });
++});

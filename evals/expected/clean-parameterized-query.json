@@ -1,0 +1,6 @@
+{
+  "id": "clean-parameterized-query",
+  "kind": "clean",
+  "description": "Correct SQL injection fix with test coverage.",
+  "findings": []
+}

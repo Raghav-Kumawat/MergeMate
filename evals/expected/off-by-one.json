@@ -1,0 +1,14 @@
+{
+  "id": "off-by-one",
+  "kind": "issue",
+  "description": "Loop uses <= items.length and reads items[items.length].",
+  "findings": [
+    {
+      "file": "src/pricing.ts",
+      "categories": ["bug"],
+      "line": 8,
+      "title": "Off-by-one loop bound crashes totalWithBulkDiscount",
+      "rationale": "On the last iteration i === items.length, so item is undefined and item.price throws."
+    }
+  ]
+}

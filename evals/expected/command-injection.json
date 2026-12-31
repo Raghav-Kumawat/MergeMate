@@ -1,0 +1,14 @@
+{
+  "id": "command-injection",
+  "kind": "issue",
+  "description": "Archive name is interpolated into a shell command passed to exec.",
+  "findings": [
+    {
+      "file": "src/archive.ts",
+      "categories": ["security"],
+      "line": 7,
+      "title": "Command injection in createArchive",
+      "rationale": "name and outputDir come from callers and are injected into a shell command."
+    }
+  ]
+}

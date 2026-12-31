@@ -1,0 +1,50 @@
+{
+  "owner": "eval-owner",
+  "repo": "eval-repo",
+  "pull_number": 5,
+  "title": "feat(orders): add order cancellation support",
+  "body": "Adds cancelOrder with validation for paid orders.\n\nFollow-up: tests are trimmed while the API is in flux.",
+  "author": "eval-author",
+  "state": "open",
+  "draft": false,
+  "labels": [],
+  "base_ref": "main",
+  "base_sha": "0000000000000000000000000000000000000000",
+  "head_ref": "feature/removed-test",
+  "head_sha": "c8c9f0a2c8c9f0a2c8c9f0a2c8c9f0a2c8c9f0a2",
+  "additions": 10,
+  "deletions": 5,
+  "changed_files": 2,
+  "commits": 2,
+  "created_at": "2026-01-05T10:00:00Z",
+  "updated_at": "2026-01-06T12:30:00Z",
+  "files": [
+    {
+      "filename": "src/orders.ts",
+      "status": "modified",
+      "additions": 10,
+      "deletions": 0
+    },
+    {
+      "filename": "tests/orders.test.ts",
+      "status": "modified",
+      "additions": 0,
+      "deletions": 5
+    }
+  ],
+  "checks": [
+    {
+      "name": "unit-tests",
+      "source": "check_run",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://ci.example.test/runs/1"
+    },
+    {
+      "name": "lint",
+      "source": "check_run",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

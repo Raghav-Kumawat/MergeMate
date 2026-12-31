@@ -1,0 +1,15 @@
+{
+  "id": "path-traversal",
+  "kind": "issue",
+  "description": "User-supplied query file is joined into the uploads path without traversal protection.",
+  "findings": [
+    {
+      "file": "src/attachments.ts",
+      "categories": ["security"],
+      "line": 7,
+      "title": "Path traversal in downloadAttachment allows reading arbitrary files",
+      "aliases": ["src/routes/attachments.ts"],
+      "rationale": "req.query.file can contain ../ segments to escape UPLOADS_DIR."
+    }
+  ]
+}

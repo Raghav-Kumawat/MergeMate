@@ -1,0 +1,18 @@
+diff --git a/tests/slugify.test.ts b/tests/slugify.test.ts
+new file mode 100644
+index 0000000..b677d7d
+--- /dev/null
++++ b/tests/slugify.test.ts
+@@ -0,0 +1,12 @@
++import { describe, expect, it } from 'vitest';
++import { slugify } from '../src/slugify.js';
++
++describe('slugify', () => {
++  it('lowercases and replaces spaces with hyphens', () => {
++    expect(slugify('Hello World')).toBe('hello-world');
++  });
++
++  it('collapses repeated separators', () => {
++    expect(slugify('  A -- B  ')).toBe('a-b');
++  });
++});

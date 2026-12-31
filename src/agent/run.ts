@@ -161,6 +161,73 @@ export function filterReadOnlyTools(tools: ToolSet): ToolSet {
   return filtered;
 }
 
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value) ?? 'undefined';
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableStringify(item)).join(',')}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
+  return `{${entries
+    .map(([key, item]) => `${JSON.stringify(key)}:${stableStringify(item)}`)
+    .join(',')}}`;
+}
+
+export interface DuplicateCallGuard {
+  tools: ToolSet;
+  /** True once the model has repeated an identical tool call (same tool and arguments). */
+  duplicated: () => boolean;
+}
+
+/**
+ * Wraps read-only tools so identical calls (same tool and same arguments) are
+ * not forwarded to the MCP server twice. The model gets a structured
+ * `duplicate_tool_call` error instead, and the caller can stop offering tools
+ * for the next step so the model finishes with the evidence it already has.
+ */
+export function guardDuplicateToolCalls(tools: ToolSet): DuplicateCallGuard {
+  let duplicate = false;
+  const seen = new Set<string>();
+  const guarded: ToolSet = {};
+  for (const [name, tool] of Object.entries(tools)) {
+    const originalExecute = tool.execute;
+    if (typeof originalExecute !== 'function') {
+      guarded[name] = tool;
+      continue;
+    }
+    guarded[name] = {
+      ...tool,
+      execute: async (input, options) => {
+        const key = `${name}:${stableStringify(input)}`;
+        if (seen.has(key)) {
+          duplicate = true;
+          return {
+            isError: true,
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify({
+                  error: {
+                    code: 'duplicate_tool_call',
+                    message: `You already called ${name} with these exact arguments.`,
+                    hint: 'Reuse the earlier tool result. Do not repeat identical calls; finish the review with the information you already have.',
+                  },
+                }),
+              },
+            ],
+          };
+        }
+        seen.add(key);
+        return originalExecute(input, options);
+      },
+    } as ToolSet[string];
+  }
+  return { tools: guarded, duplicated: () => duplicate };
+}
+
 function contentBlocksToText(value: unknown): string | null {
   if (typeof value === 'string') return value;
   if (Array.isArray(value)) {
@@ -342,6 +409,7 @@ export async function runReview(options: RunReviewOptions): Promise<RunReviewRes
 
   try {
     const explorationSystem = buildSystemPrompt(STRUCTURED_OUTPUT_FORMAT, serverInstructions);
+    const callGuard = guardDuplicateToolCalls(tools);
 
     const runExplorationAttempt = async (
       attempt: number,
@@ -370,11 +438,14 @@ export async function runReview(options: RunReviewOptions): Promise<RunReviewRes
             model,
             system: explorationSystem,
             prompt,
-            tools,
+            tools: callGuard.tools,
             output: Output.object({ schema: ReviewSchema }),
             stopWhen: stepCountIs(remainingSteps),
             maxOutputTokens: config.maxOutputTokens,
             abortSignal: signal,
+            // If the model repeats an identical tool call, stop offering tools
+            // so it finishes the review from the evidence it already gathered.
+            prepareStep: () => (callGuard.duplicated() ? { toolChoice: 'none' } : {}),
             onStepFinish: (step) => {
               steps += 1;
               addUsage(step.usage);

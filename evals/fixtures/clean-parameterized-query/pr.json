@@ -1,0 +1,50 @@
+{
+  "owner": "eval-owner",
+  "repo": "eval-repo",
+  "pull_number": 18,
+  "title": "fix(users): parameterize email lookup query",
+  "body": "Replaces string interpolation with a bound parameter and adds a regression test.",
+  "author": "eval-author",
+  "state": "open",
+  "draft": false,
+  "labels": [],
+  "base_ref": "main",
+  "base_sha": "0000000000000000000000000000000000000000",
+  "head_ref": "feature/clean-parameterized-query",
+  "head_sha": "4e07335f4e07335f4e07335f4e07335f4e07335f",
+  "additions": 14,
+  "deletions": 1,
+  "changed_files": 2,
+  "commits": 2,
+  "created_at": "2026-01-05T10:00:00Z",
+  "updated_at": "2026-01-06T12:30:00Z",
+  "files": [
+    {
+      "filename": "src/users.ts",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1
+    },
+    {
+      "filename": "tests/users.test.ts",
+      "status": "added",
+      "additions": 13,
+      "deletions": 0
+    }
+  ],
+  "checks": [
+    {
+      "name": "unit-tests",
+      "source": "check_run",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://ci.example.test/runs/1"
+    },
+    {
+      "name": "lint",
+      "source": "check_run",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

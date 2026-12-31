@@ -1,0 +1,36 @@
+diff --git a/src/pagination.ts b/src/pagination.ts
+new file mode 100644
+index 0000000..562ad18
+--- /dev/null
++++ b/src/pagination.ts
+@@ -0,0 +1,12 @@
++import { z } from 'zod';
++
++export const PaginationSchema = z.object({
++  page: z.coerce.number().int().min(1).default(1),
++  pageSize: z.coerce.number().int().min(1).max(100).default(20),
++});
++
++export type Pagination = z.infer<typeof PaginationSchema>;
++
++export function parsePagination(query: Record<string, unknown>): Pagination {
++  return PaginationSchema.parse(query);
++}
+diff --git a/tests/pagination.test.ts b/tests/pagination.test.ts
+new file mode 100644
+index 0000000..0475e3d
+--- /dev/null
++++ b/tests/pagination.test.ts
+@@ -0,0 +1,12 @@
++import { describe, expect, it } from 'vitest';
++import { parsePagination } from '../src/pagination.js';
++
++describe('parsePagination', () => {
++  it('applies defaults', () => {
++    expect(parsePagination({})).toEqual({ page: 1, pageSize: 20 });
++  });
++
++  it('rejects a page size above 100', () => {
++    expect(() => parsePagination({ pageSize: '500' })).toThrow();
++  });
++});

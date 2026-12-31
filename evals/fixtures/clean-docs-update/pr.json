@@ -1,0 +1,44 @@
+{
+  "owner": "eval-owner",
+  "repo": "eval-repo",
+  "pull_number": 17,
+  "title": "docs: add local setup guide",
+  "body": "Documents the environment setup steps for new contributors.",
+  "author": "eval-author",
+  "state": "open",
+  "draft": false,
+  "labels": [],
+  "base_ref": "main",
+  "base_sha": "0000000000000000000000000000000000000000",
+  "head_ref": "feature/clean-docs-update",
+  "head_sha": "145c66b0145c66b0145c66b0145c66b0145c66b0",
+  "additions": 8,
+  "deletions": 0,
+  "changed_files": 1,
+  "commits": 2,
+  "created_at": "2026-01-05T10:00:00Z",
+  "updated_at": "2026-01-06T12:30:00Z",
+  "files": [
+    {
+      "filename": "docs/setup.md",
+      "status": "added",
+      "additions": 8,
+      "deletions": 0
+    }
+  ],
+  "checks": [
+    {
+      "name": "unit-tests",
+      "source": "check_run",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://ci.example.test/runs/1"
+    },
+    {
+      "name": "lint",
+      "source": "check_run",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

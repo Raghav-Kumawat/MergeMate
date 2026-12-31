@@ -1,0 +1,14 @@
+{
+  "id": "missing-null-check",
+  "kind": "issue",
+  "description": "Dereferences user and user.address without checking the optional values.",
+  "findings": [
+    {
+      "file": "src/profile.ts",
+      "categories": ["bug"],
+      "line": 5,
+      "title": "Unsafe access to possibly undefined user and address",
+      "rationale": "getUser returns User | undefined and address is optional; both are dereferenced unconditionally."
+    }
+  ]
+}

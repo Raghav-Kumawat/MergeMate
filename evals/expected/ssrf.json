@@ -1,0 +1,15 @@
+{
+  "id": "ssrf",
+  "kind": "issue",
+  "description": "Server fetches an arbitrary user-supplied URL with redirects followed (SSRF).",
+  "findings": [
+    {
+      "file": "src/link-preview.ts",
+      "categories": ["security"],
+      "line": 7,
+      "title": "SSRF via unvalidated URL in fetchLinkPreview",
+      "aliases": ["src/routes/preview.ts"],
+      "rationale": "req.body.url can target internal services or cloud metadata endpoints, and redirects are followed."
+    }
+  ]
+}

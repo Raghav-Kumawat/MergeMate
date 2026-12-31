@@ -1,0 +1,6 @@
+{
+  "id": "clean-input-validation",
+  "kind": "clean",
+  "description": "Well-tested input validation with sensible defaults and limits.",
+  "findings": []
+}

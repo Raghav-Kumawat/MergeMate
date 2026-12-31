@@ -1,0 +1,6 @@
+{
+  "id": "clean-docs-update",
+  "kind": "clean",
+  "description": "Documentation-only PR.",
+  "findings": []
+}

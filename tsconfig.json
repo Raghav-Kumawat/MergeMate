@@ -18,5 +18,5 @@
     "sourceMap": true
   },
   "include": ["src/**/*.ts", "tests/**/*.ts", "evals/**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist", "evals/fixtures", "evals/expected"]
 }

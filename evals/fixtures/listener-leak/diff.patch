@@ -1,0 +1,18 @@
+diff --git a/src/orders-stream.ts b/src/orders-stream.ts
+new file mode 100644
+index 0000000..fd76a3b
+--- /dev/null
++++ b/src/orders-stream.ts
+@@ -0,0 +1,12 @@
++import { EventEmitter } from 'node:events';
++import type { RequestHandler } from 'express';
++
++export const orderEvents = new EventEmitter();
++
++export function orderStreamHandler(orderId: string): RequestHandler {
++  return (req, res) => {
++    orderEvents.on(`order:${orderId}`, (status) => {
++      res.write(`data: ${status}\n\n`);
++    });
++  };
++}

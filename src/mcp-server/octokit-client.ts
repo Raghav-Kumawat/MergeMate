@@ -234,8 +234,13 @@ export class OctokitGitHubClient implements GitHubClient {
   }
 
   async getFileAtRef(owner: string, repo: string, path: string, ref: string): Promise<FileAtRef> {
-    const response = await this.wrap('fetch file contents', () =>
-      this.octokit.rest.repos.getContent({ owner, repo, path, ref }),
+    const response = await this.wrap(
+      'fetch file contents',
+      () => this.octokit.rest.repos.getContent({ owner, repo, path, ref }),
+      {
+        not_found:
+          'The file does not exist at that path/ref. Check the exact path from list_changed_files (TypeScript ESM imports use ".js" while the repository file is ".ts"), use get_pr_diff for changed files, or list unavailable files in skipped_files. Do not retry the same path.',
+      },
     );
     const data = response.data;
     if (Array.isArray(data)) {

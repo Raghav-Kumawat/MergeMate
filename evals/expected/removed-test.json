@@ -1,0 +1,15 @@
+{
+  "id": "removed-test",
+  "kind": "issue",
+  "description": "Adds new validation behaviour and deletes the existing test for it.",
+  "findings": [
+    {
+      "file": "src/orders.ts",
+      "categories": ["test"],
+      "line": null,
+      "title": "Paid-order cancellation validation is untested and its test was removed",
+      "aliases": ["tests/orders.test.ts"],
+      "rationale": "New validation branch has no test; the test that covered it was deleted in the same PR."
+    }
+  ]
+}

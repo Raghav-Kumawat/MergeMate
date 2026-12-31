@@ -1,0 +1,15 @@
+diff --git a/src/archive.ts b/src/archive.ts
+new file mode 100644
+index 0000000..5d9e7cc
+--- /dev/null
++++ b/src/archive.ts
+@@ -0,0 +1,9 @@
++import { exec } from 'node:child_process';
++import { promisify } from 'node:util';
++
++const execAsync = promisify(exec);
++
++export async function createArchive(name: string, outputDir: string): Promise<void> {
++  const command = `tar -czf ${outputDir}/${name}.tar.gz ${outputDir}/${name}`;
++  await execAsync(command);
++}
