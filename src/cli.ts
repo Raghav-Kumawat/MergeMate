@@ -10,6 +10,7 @@ import {
 } from './agent/posting.js';
 import { parsePrUrl, PrUrlError } from './agent/pr-url.js';
 import { AgentError, runReview } from './agent/run.js';
+import { startTelemetry } from './telemetry.js';
 
 const USAGE = `Usage: pnpm review <pr-url> [options]
 
@@ -149,15 +150,34 @@ async function main(): Promise<number> {
   }
 
   console.error(`Reviewing ${pr.url} ...`);
+  const telemetry = startTelemetry(config);
+  if (telemetry.enabled) {
+    console.error(
+      `Tracing enabled (Langfuse): trace "review-pr" for ${pr.owner}/${pr.repo}#${pr.pullNumber}`,
+    );
+  }
   let result;
   try {
-    result = await runReview({
-      config,
-      pr,
-      onToolCall: (call) => {
-        console.error(`  -> ${call.name}`);
+    result = await telemetry.trace(
+      {
+        traceName: 'review-pr',
+        tags: ['code-review'],
+        metadata: {
+          owner: pr.owner,
+          repo: pr.repo,
+          pull_number: pr.pullNumber,
+          model: config.llmModel,
+        },
       },
-    });
+      () =>
+        runReview({
+          config,
+          pr,
+          onToolCall: (call) => {
+            console.error(`  -> ${call.name}`);
+          },
+        }),
+    );
   } catch (error) {
     if (error instanceof AgentError) {
       console.error(`Agent error (${error.code}): ${error.message}`);
@@ -165,6 +185,8 @@ async function main(): Promise<number> {
       console.error(`Unexpected error: ${error instanceof Error ? error.message : String(error)}`);
     }
     return 1;
+  } finally {
+    await telemetry.shutdown();
   }
 
   if (args.json) {
