@@ -1,40 +1,46 @@
 import { ensureEnvLoaded, parseAgentConfig } from './config.js';
+import { formatReview } from './agent/format.js';
 import { parsePrUrl, PrUrlError } from './agent/pr-url.js';
 import { AgentError, runReview } from './agent/run.js';
 
-const USAGE = `Usage: pnpm review <pr-url>
+const USAGE = `Usage: pnpm review <pr-url> [options]
 
 Review a GitHub pull request and print the review.
 
 Arguments:
-  <pr-url>   GitHub pull request URL, e.g. https://github.com/owner/repo/pull/123
+  <pr-url>        GitHub pull request URL, e.g. https://github.com/owner/repo/pull/123
 
 Options:
-  -h, --help  Show this help
+  --json          Print the structured review as JSON (diagnostics still go to stderr)
+  -h, --help      Show this help
 `;
 
 interface CliArgs {
   help: boolean;
+  json: boolean;
   prUrl: string;
 }
 
 function parseArgs(argv: string[]): CliArgs {
   let help = false;
+  let json = false;
   const positionals: string[] = [];
   for (const arg of argv) {
     if (arg === '-h' || arg === '--help') {
       help = true;
+    } else if (arg === '--json') {
+      json = true;
     } else if (arg.startsWith('-')) {
       throw new Error(`Unknown option: ${arg}`);
     } else {
       positionals.push(arg);
     }
   }
-  if (help) return { help: true, prUrl: '' };
+  if (help) return { help: true, json, prUrl: '' };
   if (positionals.length !== 1) {
     throw new Error('Expected exactly one <pr-url> argument.');
   }
-  return { help: false, prUrl: positionals[0] ?? '' };
+  return { help: false, json, prUrl: positionals[0] ?? '' };
 }
 
 function formatNumber(value: number): string {
@@ -86,10 +92,20 @@ async function main(): Promise<number> {
         console.error(`  -> ${call.name}`);
       },
     });
-    console.log(result.text);
+
+    if (args.json) {
+      console.log(JSON.stringify(result.review, null, 2));
+    } else {
+      console.log(formatReview(result.review));
+    }
+
     console.error('');
+    const retries: string[] = [];
+    if (result.explorationAttempts > 1) retries.push(`exploration x${result.explorationAttempts}`);
+    if (result.selfCheckAttempts > 1) retries.push(`self-check x${result.selfCheckAttempts}`);
+    const retryText = retries.length > 0 ? ` · retries: ${retries.join(', ')}` : '';
     console.error(
-      `Done in ${(result.durationMs / 1000).toFixed(1)}s · ${result.steps} steps · ${result.toolCalls.length} tool calls · ${formatNumber(result.usage.inputTokens)} in / ${formatNumber(result.usage.outputTokens)} out tokens`,
+      `Done in ${(result.durationMs / 1000).toFixed(1)}s · ${result.steps} steps · ${result.toolCalls.length} tool calls · ${formatNumber(result.usage.inputTokens)} in / ${formatNumber(result.usage.outputTokens)} out tokens${retryText}`,
     );
     if (config.dryRun) {
       console.error('Dry run: nothing was posted to GitHub.');
