@@ -149,6 +149,20 @@ async function main(): Promise<number> {
     return 2;
   }
 
+  if (args.post) {
+    // Fail before spending a model run when posting cannot possibly succeed.
+    if (config.dryRun) {
+      console.error(
+        'Posting blocked: DRY_RUN is not set to "false". Read-only mode is the default; set DRY_RUN=false to enable --post.',
+      );
+      return 1;
+    }
+    if (!process.stdin.isTTY) {
+      console.error('Posting requires an interactive terminal (TTY) for human approval.');
+      return 1;
+    }
+  }
+
   console.error(`Reviewing ${pr.url} ...`);
   const telemetry = startTelemetry(config);
   if (telemetry.enabled) {
@@ -211,18 +225,6 @@ async function main(): Promise<number> {
       console.error('Review only: pass --post to post after interactive approval.');
     }
     return 0;
-  }
-
-  if (config.dryRun) {
-    console.error(
-      'Posting blocked: DRY_RUN is not set to "false". Read-only mode is the default; set DRY_RUN=false to enable --post.',
-    );
-    return 1;
-  }
-
-  if (!process.stdin.isTTY) {
-    console.error('Posting requires an interactive terminal (TTY) for human approval.');
-    return 1;
   }
 
   const approved = await confirmPosting(pr.url, args.event, result.review.findings.length);
