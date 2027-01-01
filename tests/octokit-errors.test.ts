@@ -65,7 +65,8 @@ describe('mapOctokitError', () => {
   it('maps a plain 403 to forbidden with the default or custom hint', () => {
     const plain = mapOctokitError(httpError(403, 'Resource not accessible', {}), 'list checks');
     expect(plain.code).toBe('forbidden');
-    expect(plain.hint).toMatch(/Checks: read/);
+    expect(plain.hint).toMatch(/Actions: read/);
+    expect(plain.hint).toMatch(/Commit statuses: read/);
 
     const custom = mapOctokitError(httpError(403, 'Resource not accessible'), 'post review', {
       forbidden: 'Needs Pull requests: write.',

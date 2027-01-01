@@ -90,9 +90,17 @@ cp .env.example .env
 
 Create a **fine-grained personal access token** scoped to selected repositories:
 
-- Read-only (default): **Contents: read**, **Pull requests: read**, **Metadata: read**
-  (add **Checks: read** for CI status).
+- Read-only (default): **Contents: read**, **Pull requests: read**, **Metadata: read**.
+- CI status (optional): add **Actions: read** and **Commit statuses: read**.
 - Posting (`--post`): add **Pull requests: write**.
+
+**Why not Checks: read?** Fine-grained personal access tokens have no `Checks`
+permission — GitHub only allows reading the Checks API with a GitHub App token or a classic
+PAT with the `repo` scope. `get_ci_status` therefore falls back to the officially supported
+Actions workflow runs endpoint (for GitHub Actions) plus commit statuses (for legacy/external
+status integrations) when the Checks API returns 403. If you need third-party check runs,
+use a GitHub App installation token with Checks: read; a classic PAT works too but grants
+broad access and is not recommended.
 
 Use a sandbox repository with a handful of hand-made PRs when testing posting.
 
@@ -100,7 +108,7 @@ Use a sandbox repository with a handful of hand-made PRs when testing posting.
 
 | Variable                                                         | Required | Default                      | Purpose                                                           |
 | ---------------------------------------------------------------- | -------- | ---------------------------- | ----------------------------------------------------------------- |
-| `GITHUB_TOKEN`                                                   | yes      | —                            | GitHub access token                                               |
+| `GITHUB_TOKEN`                                                   | yes      | —                            | GitHub access token (fine-grained PAT recommended; see above)     |
 | `LLM_PROVIDER`                                                   | yes      | —                            | `google` (Gemini via `@ai-sdk/google`)                            |
 | `LLM_MODEL`                                                      | yes      | —                            | Tool-calling model name; see `.env.example` for a working example |
 | `LLM_API_KEY`                                                    | yes      | —                            | Provider API key                                                  |

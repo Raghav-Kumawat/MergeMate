@@ -24,7 +24,7 @@ const fixtureFileSchema = z.object({
 
 const fixtureCheckSchema = z.object({
   name: z.string().min(1),
-  source: z.enum(['check_run', 'commit_status']).default('check_run'),
+  source: z.enum(['check_run', 'workflow_run', 'commit_status']).default('check_run'),
   status: z.string().default('completed'),
   conclusion: z.string().nullable().default(null),
   url: z.string().nullable().optional(),
@@ -235,6 +235,26 @@ export class FixtureGitHubClient implements GitHubClient {
       .map((check) => ({
         name: check.name,
         source: 'check_run' as const,
+        status: check.status,
+        conclusion: check.conclusion,
+        url: check.url ?? null,
+      }));
+  }
+
+  async listWorkflowRuns(owner: string, repo: string, _headSha: string): Promise<CiCheck[]> {
+    const fixture = this.load();
+    if (owner !== fixture.owner || repo !== fixture.repo) {
+      throw new GitHubError(
+        'not_found',
+        `Fixture has no repository ${owner}/${repo}.`,
+        'Check the fixture owner/repo.',
+      );
+    }
+    return fixture.checks
+      .filter((check) => check.source === 'workflow_run')
+      .map((check) => ({
+        name: check.name,
+        source: 'workflow_run' as const,
         status: check.status,
         conclusion: check.conclusion,
         url: check.url ?? null,

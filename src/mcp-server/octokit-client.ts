@@ -105,7 +105,7 @@ export function mapOctokitError(
       'forbidden',
       `Failed to ${action}: the token is not allowed to perform this request (HTTP 403).`,
       hints.forbidden ??
-        'The token lacks a required permission. Fine-grained tokens need Contents: read, Pull requests: read and Metadata: read on the repository (add Checks: read for CI data).',
+        'The token lacks a required permission. Fine-grained tokens need Contents: read, Pull requests: read and Metadata: read on the repository (add Actions: read and Commit statuses: read for CI data).',
       status,
     );
   }
@@ -150,7 +150,13 @@ export class OctokitGitHubClient implements GitHubClient {
   private readonly octokit: Octokit;
 
   constructor(token: string) {
-    this.octokit = new Octokit({ auth: token, userAgent: 'code-review-agent/0.1.0' });
+    this.octokit = new Octokit({
+      auth: token,
+      userAgent: 'code-review-agent/0.1.0',
+      // Errors are normalised into structured tool results; avoid noisy
+      // "GET ... 403 with id ..." lines on stderr for expected 403s.
+      log: { debug() {}, info() {}, warn() {}, error() {} },
+    });
   }
 
   private async wrap<T>(action: string, fn: () => Promise<T>, hints: ErrorHints = {}): Promise<T> {
@@ -276,8 +282,13 @@ export class OctokitGitHubClient implements GitHubClient {
   }
 
   async listChecks(owner: string, repo: string, headSha: string): Promise<CiCheck[]> {
-    const response = await this.wrap('fetch check runs', () =>
-      this.octokit.rest.checks.listForRef({ owner, repo, ref: headSha, per_page: 100 }),
+    const response = await this.wrap(
+      'fetch check runs',
+      () => this.octokit.rest.checks.listForRef({ owner, repo, ref: headSha, per_page: 100 }),
+      {
+        forbidden:
+          'Fine-grained personal access tokens cannot read the Checks API (GitHub has no Checks permission for them). Use Actions: read and Commit statuses: read for CI data, or a GitHub App installation token / classic token with the repo scope.',
+      },
     );
     return response.data.check_runs.map((run) => ({
       name: run.name,
@@ -285,6 +296,30 @@ export class OctokitGitHubClient implements GitHubClient {
       status: run.status,
       conclusion: run.conclusion ?? null,
       url: run.html_url ?? run.details_url ?? null,
+    }));
+  }
+
+  async listWorkflowRuns(owner: string, repo: string, headSha: string): Promise<CiCheck[]> {
+    const response = await this.wrap(
+      'fetch Actions workflow runs',
+      () =>
+        this.octokit.rest.actions.listWorkflowRunsForRepo({
+          owner,
+          repo,
+          head_sha: headSha,
+          per_page: 100,
+        }),
+      {
+        forbidden:
+          'Fine-grained tokens need Actions: read on this repository to list GitHub Actions workflow runs. Add Actions: read to GITHUB_TOKEN.',
+      },
+    );
+    return response.data.workflow_runs.map((run) => ({
+      name: run.name ?? `workflow ${run.workflow_id}`,
+      source: 'workflow_run' as const,
+      status: run.status ?? 'unknown',
+      conclusion: run.conclusion ?? null,
+      url: run.html_url ?? null,
     }));
   }
 

@@ -62,6 +62,7 @@ function cloneBaseClient(
     getPullRequestDiff: base.getPullRequestDiff.bind(base),
     getFileAtRef: base.getFileAtRef.bind(base),
     listChecks: base.listChecks.bind(base),
+    listWorkflowRuns: base.listWorkflowRuns.bind(base),
     getCommitStatuses: base.getCommitStatuses.bind(base),
     createReview: base.createReview.bind(base),
     ...overrides,
@@ -488,12 +489,54 @@ describe('get_ci_status', () => {
     expect(data.notes).toEqual([]);
   });
 
-  it('degrades gracefully when check runs are forbidden but commit statuses work', async () => {
+  it('falls back to Actions workflow runs when check runs are forbidden', async () => {
     const { mcp } = await setup({
       client: (base) =>
         cloneBaseClient(base, {
           listChecks: async () => {
-            throw new GitHubError('forbidden', 'Missing permission', 'Add Checks: read.');
+            throw new GitHubError(
+              'forbidden',
+              'Missing permission',
+              'Fine-grained tokens cannot read the Checks API.',
+            );
+          },
+          listWorkflowRuns: async () => [
+            {
+              name: 'CI',
+              source: 'workflow_run',
+              status: 'completed',
+              conclusion: 'success',
+              url: 'https://github.com/acme/widgets/actions/runs/1',
+            },
+          ],
+          getCommitStatuses: async () => [],
+        }),
+    });
+    const result = await mcp.callTool({ name: 'get_ci_status', arguments: PR_ARGS });
+    expect(result.isError).toBeFalsy();
+    const data = parseStructured(result);
+    expect(data.total_checks).toBe(1);
+    expect(data.state).toBe('success');
+    const checks = data.checks as Array<Record<string, unknown>>;
+    expect(checks[0]).toMatchObject({ name: 'CI', source: 'workflow_run', conclusion: 'success' });
+    expect((data.notes as string[])[0]).toMatch(/Check runs unavailable \(forbidden\)/);
+    expect((data.notes as string[])[0]).toContain('Fell back to GitHub Actions workflow runs');
+    expect((data.notes as string[])[0]).toContain('1 found');
+  });
+
+  it('degrades gracefully when check runs and workflow runs are forbidden but commit statuses work', async () => {
+    const { mcp } = await setup({
+      client: (base) =>
+        cloneBaseClient(base, {
+          listChecks: async () => {
+            throw new GitHubError('forbidden', 'Missing permission', 'Checks API needs an App.');
+          },
+          listWorkflowRuns: async () => {
+            throw new GitHubError(
+              'forbidden',
+              'Missing permission',
+              'Add Actions: read to GITHUB_TOKEN.',
+            );
           },
         }),
     });
@@ -502,16 +545,21 @@ describe('get_ci_status', () => {
     const data = parseStructured(result);
     expect(data.total_checks).toBe(1);
     expect(data.state).toBe('failure');
-    expect((data.notes as string[])[0]).toMatch(/Check runs unavailable \(forbidden\)/);
-    expect((data.notes as string[])[0]).toContain('Add Checks: read.');
+    const notes = data.notes as string[];
+    expect(notes[0]).toMatch(/Check runs unavailable \(forbidden\)/);
+    expect(notes[1]).toMatch(/Actions workflow runs unavailable \(forbidden\)/);
+    expect(notes[1]).toContain('Actions: read');
   });
 
-  it('returns isError when both CI sources fail', async () => {
+  it('returns isError when every CI source fails with forbidden', async () => {
     const { mcp } = await setup({
       client: (base) =>
         cloneBaseClient(base, {
           listChecks: async () => {
-            throw new GitHubError('forbidden', 'Missing permission', 'Add Checks: read.');
+            throw new GitHubError('forbidden', 'Missing permission', 'Checks API needs an App.');
+          },
+          listWorkflowRuns: async () => {
+            throw new GitHubError('forbidden', 'Missing permission', 'Add Actions: read.');
           },
           getCommitStatuses: async () => {
             throw new GitHubError('forbidden', 'Missing permission', 'Add Commit statuses: read.');
@@ -520,7 +568,8 @@ describe('get_ci_status', () => {
     });
     const error = errorOf(await mcp.callTool({ name: 'get_ci_status', arguments: PR_ARGS }));
     expect(error.code).toBe('forbidden');
-    expect(error.hint).toContain('Checks: read');
+    expect(error.hint).toContain('Actions: read');
+    expect(error.hint).toContain('Commit statuses: read');
   });
 });
 

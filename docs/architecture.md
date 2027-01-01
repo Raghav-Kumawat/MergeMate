@@ -54,14 +54,14 @@ Two separate MCP sessions are used on purpose:
 
 ## MCP tools
 
-| Tool                 | Writes?        | Notes                                                                                                                          |
-| -------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `get_pr_metadata`    | No             | Title, author, description, state, labels, base/head refs and SHAs, size.                                                      |
-| `list_changed_files` | No             | Capped at 250 files with `truncated`/`omitted_files` and a clear note.                                                         |
-| `get_pr_diff`        | No             | Full or per-file diff, truncated to 60,000 chars / 1,500 lines with an explicit marker and a hint to request individual files. |
-| `get_file_at_ref`    | No             | Full file content at a ref, windowed by line range and character capped.                                                       |
-| `get_ci_status`      | No             | Check runs and combined commit status for the head SHA.                                                                        |
-| `post_review`        | **Yes, gated** | Refuses unless `DRY_RUN=false` **and** a matching CLI-generated `approval_token` is supplied.                                  |
+| Tool                 | Writes?        | Notes                                                                                                                                                      |
+| -------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_pr_metadata`    | No             | Title, author, description, state, labels, base/head refs and SHAs, size.                                                                                  |
+| `list_changed_files` | No             | Capped at 250 files with `truncated`/`omitted_files` and a clear note.                                                                                     |
+| `get_pr_diff`        | No             | Full or per-file diff, truncated to 60,000 chars / 1,500 lines with an explicit marker and a hint to request individual files.                             |
+| `get_file_at_ref`    | No             | Full file content at a ref, windowed by line range and character capped.                                                                                   |
+| `get_ci_status`      | No             | CI results for the head SHA: check runs when readable, otherwise Actions workflow runs (fine-grained PATs have no Checks permission) plus commit statuses. |
+| `post_review`        | **Yes, gated** | Refuses unless `DRY_RUN=false` **and** a matching CLI-generated `approval_token` is supplied.                                                              |
 
 Tool input schemas are strict Zod objects with `.describe()` on every field. Failures return
 `isError: true` with a normalised code (`invalid_input`, `not_found`, `unauthorized`,
@@ -105,6 +105,11 @@ Tool input schemas are strict Zod objects with `.describe()` on every field. Fai
   with explicit markers; the evidence bundle has its own character budget.
 - **No secrets or model names in code.** All configuration comes from environment variables
   (`.env.example` documents them); `.env` is gitignored.
+- **Least-privilege token.** The recommended fine-grained PAT needs Contents/Pull requests/
+  Metadata read, plus Actions read and Commit statuses read for CI data and Pull requests
+  write only for posting. Because fine-grained PATs cannot read the Checks API, `get_ci_status`
+  falls back to Actions workflow runs and commit statuses rather than requiring a broad
+  classic `repo` token or a GitHub App.
 
 ## Evals
 

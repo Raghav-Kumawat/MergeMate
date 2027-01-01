@@ -39,7 +39,7 @@ export interface FileAtRef {
   sizeBytes: number;
 }
 
-export type CiCheckSource = 'check_run' | 'commit_status';
+export type CiCheckSource = 'check_run' | 'workflow_run' | 'commit_status';
 
 export interface CiCheck {
   name: string;
@@ -85,6 +85,8 @@ export interface GitHubClient {
   getPullRequestDiff(ref: PullRequestRef): Promise<string>;
   getFileAtRef(owner: string, repo: string, path: string, ref: string): Promise<FileAtRef>;
   listChecks(owner: string, repo: string, headSha: string): Promise<CiCheck[]>;
+  /** GitHub Actions workflow runs for the head commit (fallback when Checks API is unavailable). */
+  listWorkflowRuns(owner: string, repo: string, headSha: string): Promise<CiCheck[]>;
   getCommitStatuses(owner: string, repo: string, headSha: string): Promise<CiCheck[]>;
   createReview(input: CreateReviewInput): Promise<CreatedReview>;
 }
