@@ -204,7 +204,7 @@ Every runtime dependency has a one-line justification:
 - `@octokit/rest` — GitHub REST API client.
 - `zod` — tool inputs, config, review schema and fixture/expected validation.
 - `dotenv` — load `.env` in the CLI.
-- `@langfuse/otel`, `@langfuse/tracing`, `@langfuse/vercel-ai-sdk`, `@langfuse/client`,
+- `@langfuse/otel`, `@langfuse/tracing`, `@langfuse/vercel-ai-sdk`,
   `@opentelemetry/sdk-node` — optional trace export for every agent run.
 - Dev: `typescript`, `tsx`, `vitest`, `eslint`, `typescript-eslint`, `eslint-config-prettier`,
   `prettier`, `@types/node`.
